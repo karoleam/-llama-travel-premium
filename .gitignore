@@ -20,7 +20,60 @@ node_modules
 # Local credentials must never enter the deployment repository.
 .env
 .env.*
+*.env
+*.env.*
+.envrc
+.direnv/
+# Only intentionally sanitized templates may be tracked.
 !.env.example
+
+# Local package-manager, login, and cloud credentials
+.npmrc
+.netrc
+_netrc
+.pypirc
+.git-credentials
+.sentryclirc
+.aws/
+.ssh/
+.azure/
+.kube/
+.config/gcloud/
+.docker/config.json
+
+# Private keys, certificate bundles, and keystores
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa
+id_dsa
+id_ecdsa
+id_ed25519
+
+# Common local secret files and service-account credentials
+.secrets
+.secrets.*
+.secrets/
+secrets.json
+secrets.*.json
+secrets.yaml
+secrets.*.yaml
+secrets.yml
+secrets.*.yml
+secrets.local
+secrets.local.*
+credentials.json
+credentials.*.json
+credentials.yaml
+credentials.yml
+service-account*.json
+service_account*.json
+*-service-account.json
+*.tfstate
+*.tfstate.*
 
 # IDEs and editors
 /.idea
