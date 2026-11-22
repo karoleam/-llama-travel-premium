@@ -1,5 +1,6 @@
 import { Router, type IRouter } from "express";
 import { rateLimit } from "express-rate-limit";
+import Stripe from "stripe";
 import { CreateCheckoutResponse, GetCheckoutParams, GetCheckoutResponse } from "@workspace/api-zod";
 import { getAppUrl, getPriceId, getStripe, SetupError } from "../lib/stripe";
 
@@ -45,7 +46,14 @@ router.post("/checkout", async (req, res): Promise<void> => {
     res.json(CreateCheckoutResponse.parse({ url: session.url }));
   } catch (error) {
     // Never log Stripe errors, payloads, customer fields, or secrets.
-    req.log.warn({ category: error instanceof SetupError ? "configuration" : "stripe_request" }, "Test checkout unavailable");
+    req.log.warn({
+      category: error instanceof SetupError ? "configuration" : "stripe_request",
+      ...(error instanceof Stripe.errors.StripeError ? {
+        stripeErrorType: error.type,
+        stripeErrorCode: error.code,
+        stripeStatusCode: error.statusCode,
+      } : {}),
+    }, "Test checkout unavailable");
     res.status(503).json({
       error: error instanceof SetupError ? error.message : "Stripe test checkout is unavailable. Please check the test key and recurring Price ID, then try again.",
     });
