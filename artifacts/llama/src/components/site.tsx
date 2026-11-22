@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import { useCreateCheckout } from "@workspace/api-client-react";
 import { ArrowRight, Loader2, AlertCircle, FlaskConical } from "lucide-react";
@@ -14,17 +14,36 @@ export function SubscribeButton({ id, variant = "primary" }: { id: string; varia
   const checkout = useCreateCheckout();
   const [error, setError] = useState<string | null>(null);
   const [redirecting, setRedirecting] = useState(false);
+  const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
+  const starting = useRef(false);
   const busy = checkout.isPending || redirecting;
 
   async function go() {
-    if (busy) return;
+    if (starting.current) return;
+    starting.current = true;
     setError(null);
+    setCheckoutUrl(null);
+    setRedirecting(true);
+    // Open synchronously during the click so popup blockers do not reject an
+    // async window.open(). Never navigate the embedded Replit preview to Stripe.
+    const tab = window.open("about:blank", "_blank");
+    if (tab) tab.opener = null;
     try {
       const result = await checkout.mutateAsync();
-      setRedirecting(true);
-      window.location.assign(result.url);
+      const url = new URL(result.url);
+      if (url.protocol !== "https:" || url.hostname !== "checkout.stripe.com") {
+        throw new Error("The server returned an invalid Stripe Checkout URL.");
+      }
+      setCheckoutUrl(result.url);
+      if (tab && !tab.closed) {
+        tab.location.replace(result.url);
+      }
     } catch (e) {
+      if (tab && !tab.closed) tab.close();
       setError(errorMessage(e));
+    } finally {
+      starting.current = false;
+      setRedirecting(false);
     }
   }
 
@@ -47,6 +66,21 @@ export function SubscribeButton({ id, variant = "primary" }: { id: string; varia
         <span>{busy ? "Opening secure checkout..." : "Subscribe for $9.99/month"}</span>
         {!busy && <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />}
       </button>
+      <span className="text-xs text-muted-foreground">Stripe Checkout opens in a new browser tab.</span>
+      {checkoutUrl && (
+        <div role="status" className="max-w-md text-sm">
+          <span>If Checkout didn't open, use this link: </span>
+          <a
+            href={checkoutUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid={`link-checkout-${id}`}
+            className="font-medium underline underline-offset-4"
+          >
+            Open Stripe test Checkout in a new tab
+          </a>
+        </div>
+      )}
       {error && (
         <div role="alert" data-testid={`text-checkout-error-${id}`} className="flex max-w-md items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />

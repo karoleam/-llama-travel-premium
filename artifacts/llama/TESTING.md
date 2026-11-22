@@ -61,8 +61,10 @@ Use the CLI's signing secret while forwarding, not the dashboard endpoint's.
 ## Manual test checklist
 
 1. Configure the variables and restart the API.
-2. Click **Subscribe for $9.99/month**. You should leave the website for
-   `checkout.stripe.com`, showing test mode and $9.99 USD/month.
+2. Click **Subscribe for $9.99/month**. A separate browser tab should open at
+   `checkout.stripe.com`, showing test mode and $9.99 USD/month. The embedded
+   preview stays on the Llama website. If your browser blocks the new tab, use
+   the displayed **Open Stripe test Checkout in a new tab** link.
 3. Use Stripe's test card `4242 4242 4242 4242`, a future expiry, and any test CVC.
    Use fictional test information only. Never enter real card details.
 4. Return to `/success?session_id=cs_test_…`. The page verifies the Session via
