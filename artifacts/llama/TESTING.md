@@ -16,6 +16,9 @@ and never commit credentials.
   It must be USD 999 cents, per-unit licensed billing, monthly interval count 1.
   The application reads it; it never creates products or prices.
 - `STRIPE_WEBHOOK_SECRET`: the `whsec_…` signing secret for this endpoint.
+  This is required to receive webhooks, not to create a Checkout Session.
+  It can be configured after the public endpoint URL is available; until then,
+  signed webhook deliveries return 503 and are not processed.
 - `APP_URL`: recommended explicit public HTTPS website URL, without a trailing
   slash. In Replit it otherwise uses the first runtime `REPLIT_DOMAINS` domain.
   Set it to the published URL when publishing; do not leave a preview URL.
@@ -26,6 +29,8 @@ There is no browser-side Stripe key or embedded payment form.
 
 The landing page remains available with missing settings. Checkout fails
 explicitly with HTTP 503 rather than simulating a payment.
+Checkout needs the test API key and existing Price ID; webhook configuration
+can be completed separately.
 
 ## Webhook setup
 

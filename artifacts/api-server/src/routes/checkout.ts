@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import { rateLimit } from "express-rate-limit";
 import { CreateCheckoutResponse, GetCheckoutParams, GetCheckoutResponse } from "@workspace/api-zod";
-import { getAppUrl, getPriceId, getStripe, getWebhookSecret, SetupError } from "../lib/stripe";
+import { getAppUrl, getPriceId, getStripe, SetupError } from "../lib/stripe";
 
 const router: IRouter = Router();
 const checkoutLimiter = rateLimit({
@@ -21,7 +21,6 @@ router.post("/checkout", async (req, res): Promise<void> => {
   try {
     const stripe = getStripe();
     const priceId = getPriceId();
-    getWebhookSecret();
     const appUrl = getAppUrl();
     // Read the supplied Price; never create or modify a Product or Price.
     const price = await stripe.prices.retrieve(priceId);
