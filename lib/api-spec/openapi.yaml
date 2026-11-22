@@ -11,6 +11,52 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /checkout:
+    post:
+      operationId: createCheckout
+      summary: Create a test-only Llama Premium subscription checkout
+      responses:
+        "200":
+          description: Stripe-hosted checkout URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutRedirect"
+        "503":
+          description: Test checkout is not configured
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /checkout/{sessionId}:
+    get:
+      operationId: getCheckout
+      summary: Verify a test checkout without exposing customer data
+      parameters:
+        - in: path
+          name: sessionId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Checkout status only
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutStatus"
+        "400":
+          description: Invalid test session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "503":
+          description: Stripe is not configured
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
   /healthz:
     get:
       operationId: healthCheck
@@ -26,6 +72,31 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    CheckoutRedirect:
+      type: object
+      required: [url]
+      properties:
+        url:
+          type: string
+    CheckoutStatus:
+      type: object
+      required: [id, status, paymentStatus, testMode]
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+          enum: [open, complete, expired]
+        paymentStatus:
+          type: string
+        testMode:
+          type: boolean
+    ApiError:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
     HealthStatus:
       type: object
       properties:

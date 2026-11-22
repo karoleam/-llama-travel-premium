@@ -1,6 +1,6 @@
-# [Project name]
+# Llama Inc.
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Professional marketing website for Llama Premium, an AI travel planning subscription, with a publicly accessible Stripe test-mode checkout demo.
 
 ## Run & Operate
 
@@ -30,11 +30,16 @@ _Populate as you build — non-obvious choices a reader couldn't infer from the 
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- One plan: Llama Premium, $9.99 USD per month, monthly recurring.
+- Landing page, Stripe-hosted Checkout, and separate success/cancellation pages.
+- This is a billing demo, not a functioning AI travel planner or account entitlement system.
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Test mode only, including when published. Never process real payments.
+- Use the official Stripe Node SDK with `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID`, and `STRIPE_WEBHOOK_SECRET` on the server.
+- Reuse the user's existing recurring Price ID; do not create Stripe products or prices.
+- Keep implementation minimal and readable; no mock payments or embedded checkout.
 
 ## Gotchas
 
@@ -43,3 +48,4 @@ _Populate as you build — sharp edges, "always run X before Y" rules._
 ## Pointers
 
 - See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- See `artifacts/llama/TESTING.md` for Stripe configuration, test cards, webhook setup, and publishing checks.

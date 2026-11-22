@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Llama — Travel with a little more possibility"
+description = "Llama Inc.'s AI-powered travel planning assistant, with a Llama Premium monthly subscription and strictly test-mode Stripe-hosted checkout."
+version = "1.0.0"
+id = "artifacts/llama"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23829
+
+[services.development]
+run = "pnpm --filter @workspace/llama run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/llama", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/llama/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23829"
+BASE_PATH = "/"
